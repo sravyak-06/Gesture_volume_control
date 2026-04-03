@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gesture Volume Control Dashboard</title>
+    <style>
+        :root{
+            --bg:#f4f7fb;
+            --card:#ffffff;
+            --card2:#f8fafc;
+            --text:#1e293b;
+            --muted:#64748b;
+            --border:#e2e8f0;
+            --shadow:0 10px 30px rgba(15,23,42,0.08);
+            --blue:#2f80ed;
+            --purple:#7c3aed;
+            --teal:#14b8a6;
+            --orange:#ff5a1f;
+            --green:#22c55e;
+            --amber:#f59e0b;
+            --red:#ef4444;
+
+            --hero-bg:#22c55e;
+            --hero-title:#111111;
+            --hero-subtitle:#12301d;
+        }
+
+        body.dark{
+            --bg:#0f172a;
+            --card:#111827;
+            --card2:#1e293b;
+            --text:#f8fafc;
+            --muted:#94a3b8;
+            --border:#334155;
+            --shadow:0 10px 35px rgba(0,0,0,0.35);
+
+            --hero-bg:#16a34a;
+            --hero-title:#ffffff;
+            --hero-subtitle:#dcfce7;
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            font-family:"Segoe UI", Arial, sans-serif;
+            background:var(--bg);
+            color:var(--text);
+            transition:0.25s ease;
+        }
+
+        .page{
+            max-width:1450px;
+            margin:0 auto;
+            padding:18px;
+        }
+
+        .hero{
+            border-radius:22px;
+            overflow:hidden;
+            box-shadow:var(--shadow);
+            margin-bottom:18px;
+        }
+
+        .hero-top{
+            background:var(--hero-bg);
+            padding:24px;
+            transition:0.25s ease;
+        }
+
+        .hero-top h1{
+            font-size:32px;
+            font-weight:800;
+            margin-bottom:8px;
+            color:var(--hero-title);
+            transition:0.25s ease;
+        }
+
+        .hero-top p{
+            font-size:15px;
+            line-height:1.6;
+            color:var(--hero-subtitle);
+            transition:0.25s ease;
+        }
+
+        .toolbar{
+            background:var(--card);
+            padding:14px 18px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            border:1px solid var(--border);
+            flex-wrap:wrap;
+            gap:10px;
+        }
+
+        .toolbar-left,.toolbar-right{
+            display:flex;
+            align-items:center;
+            gap:10px;
+            flex-wrap:wrap;
+        }
+
+        .badge{
+            padding:8px 14px;
+            border-radius:999px;
+            font-size:14px;
+            font-weight:700;
+            background:rgba(34,197,94,0.14);
+            color:var(--green);
+            border:1px solid rgba(34,197,94,0.25);
+        }
+
+        .badge-blue{
+            background:rgba(47,128,237,0.12);
+            color:#2f80ed;
+            border-color:rgba(47,128,237,0.22);
+        }
+
+        .btn{
+            border:none;
+            border-radius:12px;
+            padding:10px 16px;
+            font-size:14px;
+            font-weight:700;
+            cursor:pointer;
+            transition:0.2s ease;
+            color:white;
+        }
+
+        .btn:hover{
+            transform:translateY(-1px);
+            opacity:0.95;
+        }
+
+        .btn-blue{background:var(--blue);}
+        .btn-purple{background:var(--purple);}
+        .btn-teal{background:var(--teal);}
+        .btn-orange{background:var(--orange);}
+
+        .main-grid{
+            display:grid;
+            grid-template-columns:2fr 1.08fr;
+            gap:18px;
+            margin-bottom:18px;
+        }
+
+        .bottom-grid{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:18px;
+            margin-bottom:18px;
+        }
+
+        .card{
+            background:var(--card);
+            border:1px solid var(--border);
+            border-radius:20px;
+            box-shadow:var(--shadow);
+        }
+
+        .camera-card{
+            padding:16px;
+        }
+
+        .card-head{
+            padding:6px 6px 8px;
+            font-size:24px;
+            font-weight:800;
+        }
+
+        .card-sub{
+            padding:0 6px 14px;
+            color:var(--muted);
+            font-size:14px;
+        }
+
+        .video-wrap{
+            width:100%;
+            border-radius:18px;
+            overflow:hidden;
+            border:1px solid var(--border);
+            background:#dbeafe;
+        }
+
+        .video-wrap img{
+            width:100%;
+            display:block;
+            max-height:650px;
+            object-fit:cover;
+        }
+
+        .side-stack{
+            display:flex;
+            flex-direction:column;
+            gap:18px;
+        }
+
+        .panel{
+            padding:18px;
+        }
+
+        .panel-title{
+            font-size:20px;
+            font-weight:800;
+            margin-bottom:14px;
+        }
+
+        .title-blue{color:var(--blue);}
+        .title-teal{color:var(--teal);}
+        .title-orange{color:var(--orange);}
+        .title-purple{color:var(--purple);}
+
+        .status-list{
+            display:grid;
+            gap:10px;
+        }
+
+        .status-item{
+            display:flex;
+            justify-content:space-between;
+            gap:10px;
+            padding:8px 0;
+            font-size:15px;
+            border-bottom:1px solid var(--border);
+        }
+
+        .status-item:last-child{border-bottom:none;}
+        .status-item span:first-child{color:var(--muted);}
+        .status-item span:last-child{font-weight:700;}
+
+        .sliders{
+            display:grid;
+            gap:18px;
+        }
+
+        .slider-box label{
+            display:block;
+            font-size:14px;
+            font-weight:700;
+            color:var(--muted);
+            margin-bottom:8px;
+        }
+
+        .slider-row{
+            display:flex;
+            align-items:center;
+            gap:10px;
+        }
+
+        .slider-row span{
+            width:34px;
+            font-size:13px;
+            color:var(--muted);
+        }
+
+        input[type=range]{
+            width:100%;
+            accent-color:var(--blue);
+        }
+
+        .mini-grid{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:12px;
+        }
+
+        .mini-box{
+            background:var(--card2);
+            border:1px solid var(--border);
+            border-radius:14px;
+            text-align:center;
+            padding:14px 10px;
+        }
+
+        .mini-value{
+            font-size:28px;
+            font-weight:800;
+            margin-bottom:4px;
+        }
+
+        .mini-label{
+            font-size:13px;
+            color:var(--muted);
+        }
+
+        .chart-card{
+            padding:18px;
+        }
+
+        .section-title{
+            font-size:22px;
+            font-weight:800;
+            margin-bottom:14px;
+        }
+
+        .chart-wrap{
+            background:var(--card2);
+            border:1px solid var(--border);
+            border-radius:16px;
+            padding:14px;
+        }
+
+        canvas{
+            width:100%;
+            height:320px;
+            display:block;
+        }
+
+        .feedback-card{
+            padding:18px;
+        }
+
+        .gesture-states{
+            display:grid;
+            gap:12px;
+            margin-bottom:16px;
+        }
+
+        .gesture-item{
+            padding:14px;
+            border-radius:14px;
+            border:1px solid var(--border);
+            background:var(--card2);
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:10px;
+        }
+
+        .gesture-left{
+            display:flex;
+            align-items:center;
+            gap:12px;
+        }
+
+        .dot{
+            width:16px;
+            height:16px;
+            border-radius:50%;
+        }
+
+        .gesture-name{
+            font-weight:800;
+        }
+
+        .gesture-rule{
+            font-size:13px;
+            color:var(--muted);
+            margin-top:2px;
+        }
+
+        .gesture-state{
+            font-size:13px;
+            font-weight:800;
+        }
+
+        .metric-grid{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:12px;
+        }
+
+        .metric-box{
+            background:var(--card2);
+            border:1px solid var(--border);
+            border-radius:14px;
+            padding:18px;
+            text-align:center;
+        }
+
+        .metric-value{
+            font-size:34px;
+            font-weight:900;
+            margin-bottom:6px;
+            color:var(--orange);
+        }
+
+        .metric-label{
+            color:var(--muted);
+            font-size:14px;
+        }
+
+        .feedback-box{
+            margin-top:16px;
+            background:var(--card2);
+            border:1px solid var(--border);
+            border-radius:14px;
+            padding:16px;
+        }
+
+        .feedback-text{
+            font-size:15px;
+            line-height:1.6;
+        }
+
+        .volume-display{
+            background:rgba(20,184,166,0.10);
+            border:1px solid rgba(20,184,166,0.18);
+            border-radius:16px;
+            padding:20px;
+            text-align:center;
+            margin-bottom:14px;
+        }
+
+        .volume-big{
+            font-size:62px;
+            font-weight:900;
+            color:var(--teal);
+            line-height:1;
+        }
+
+        .volume-percent{
+            color:var(--muted);
+            font-size:22px;
+            margin-top:6px;
+        }
+
+        .chip-row{
+            display:flex;
+            gap:10px;
+            flex-wrap:wrap;
+        }
+
+        .chip{
+            padding:8px 12px;
+            border-radius:999px;
+            font-weight:700;
+            font-size:13px;
+            border:1px solid var(--border);
+            background:var(--card2);
+        }
+
+        .mode-indicator{
+            font-size:14px;
+            font-weight:700;
+            color:var(--muted);
+        }
+
+        @media (max-width:1180px){
+            .main-grid,.bottom-grid{
+                grid-template-columns:1fr;
+            }
+        }
+
+        @media (max-width:768px){
+            .mini-grid,.metric-grid{
+                grid-template-columns:1fr;
+            }
+
+            .hero-top h1{
+                font-size:26px;
+            }
+        }
+    </style>
+</head>
+<body class="light">
+    <div class="page">
+        <div class="hero">
+            <div class="hero-top">
+                <h1>Gesture Volume Control Dashboard</h1>
+                <p>
+                    Real-time webcam hand tracking, gesture recognition, distance measurement,
+                    system volume control, mapping visualization, performance insights, and feedback.
+                </p>
+            </div>
+
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <div class="badge" id="cameraBadge">Camera Active</div>
+                    <div class="badge badge-blue" id="modelBadge">Model Loaded</div>
+                    <div class="mode-indicator" id="modeText">Light Mode</div>
+                </div>
+
+                <div class="toolbar-right">
+                    <button class="btn btn-blue" onclick="startCamera()">▶ Start Camera</button>
+                    <button class="btn btn-purple" onclick="stopCamera()">⏸ Stop Camera</button>
+                    <button class="btn btn-teal" onclick="refreshMetrics()">⟳ Refresh</button>
+                    <button class="btn btn-orange" onclick="toggleTheme()">☀ / 🌙 Mode</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="card camera-card">
+                <div class="card-head">Live Gesture Control Interface</div>
+                <div class="card-sub">
+                    Multi-hand landmark detection, gesture label, distance measurement, and live volume overlay.
+                </div>
+                <div class="video-wrap">
+                    <img src="{{ url_for('video_feed') }}" alt="Live Camera Feed">
+                </div>
+            </div>
+
+            <div class="side-stack">
+                <div class="card panel">
+                    <div class="panel-title title-blue">Detection Status</div>
+                    <div class="status-list">
+                        <div class="status-item"><span>Camera Status</span><span id="cameraStatus">Active</span></div>
+                        <div class="status-item"><span>Hands Detected</span><span id="handsDetected">0</span></div>
+                        <div class="status-item"><span>Detection FPS</span><span id="fps">0</span></div>
+                        <div class="status-item"><span>Model Status</span><span id="modelStatus">Loaded</span></div>
+                    </div>
+                </div>
+
+                <div class="card panel">
+                    <div class="panel-title title-purple">Detection Parameters</div>
+                    <div class="sliders">
+                        <div class="slider-box">
+                            <label>Detection Confidence</label>
+                            <div class="slider-row">
+                                <span>0%</span>
+                                <input type="range" min="0" max="100" value="75" disabled id="detectSlider">
+                                <span>100%</span>
+                            </div>
+                        </div>
+
+                        <div class="slider-box">
+                            <label>Tracking Confidence</label>
+                            <div class="slider-row">
+                                <span>0%</span>
+                                <input type="range" min="0" max="100" value="80" disabled id="trackSlider">
+                                <span>100%</span>
+                            </div>
+                        </div>
+
+                        <div class="slider-box">
+                            <label>Max Number of Hands</label>
+                            <div class="slider-row">
+                                <span>1</span>
+                                <input type="range" min="1" max="2" value="2" disabled id="handsSlider">
+                                <span>2</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card panel">
+                    <div class="panel-title title-teal">Detection Information</div>
+                    <div class="mini-grid">
+                        <div class="mini-box">
+                            <div class="mini-value" id="landmarks">21</div>
+                            <div class="mini-label">Landmarks</div>
+                        </div>
+                        <div class="mini-box">
+                            <div class="mini-value" id="connections">20</div>
+                            <div class="mini-label">Connections</div>
+                        </div>
+                        <div class="mini-box">
+                            <div class="mini-value" id="resolution">960x540</div>
+                            <div class="mini-label">Resolution</div>
+                        </div>
+                        <div class="mini-box">
+                            <div class="mini-value" id="responseTime">0ms</div>
+                            <div class="mini-label">Response Time</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card panel">
+                    <div class="panel-title title-teal">Current Volume</div>
+                    <div class="volume-display">
+                        <div class="volume-big" id="currentVolume">0</div>
+                        <div class="volume-percent">%</div>
+                    </div>
+
+                    <div class="chip-row">
+                        <div class="chip" id="systemVolumeChip">🔊 System Control: Ready</div>
+                        <div class="chip" id="syncChip">✅ Synced</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-grid">
+            <div class="card chart-card">
+                <div class="section-title title-teal">Distance to Volume Mapping Graph</div>
+                <div class="chart-wrap">
+                    <canvas id="mappingChart" width="700" height="320"></canvas>
+                </div>
+            </div>
+
+            <div class="card chart-card">
+                <div class="section-title title-purple">Volume History</div>
+                <div class="chart-wrap">
+                    <canvas id="historyChart" width="700" height="320"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="card feedback-card">
+                <div class="section-title title-orange">Gesture Recognition</div>
+
+                <div class="gesture-states">
+                    <div class="gesture-item" id="openState">
+                        <div class="gesture-left">
+                            <div class="dot" style="background:#22c55e;"></div>
+                            <div>
+                                <div class="gesture-name">Open Hand</div>
+                                <div class="gesture-rule">Distance &gt; 80px</div>
+                            </div>
+                        </div>
+                        <div class="gesture-state" id="openStateText">Inactive</div>
+                    </div>
+
+                    <div class="gesture-item" id="pinchState">
+                        <div class="gesture-left">
+                            <div class="dot" style="background:#f59e0b;"></div>
+                            <div>
+                                <div class="gesture-name">Pinch</div>
+                                <div class="gesture-rule">20px &lt; Distance ≤ 80px</div>
+                            </div>
+                        </div>
+                        <div class="gesture-state" id="pinchStateText">Inactive</div>
+                    </div>
+
+                    <div class="gesture-item" id="closedState">
+                        <div class="gesture-left">
+                            <div class="dot" style="background:#ef4444;"></div>
+                            <div>
+                                <div class="gesture-name">Closed</div>
+                                <div class="gesture-rule">Distance ≤ 20px</div>
+                            </div>
+                        </div>
+                        <div class="gesture-state" id="closedStateText">Inactive</div>
+                    </div>
+                </div>
+
+                <div class="feedback-box">
+                    <div style="font-weight:800; margin-bottom:8px;">Overall Feedback</div>
+                    <div class="feedback-text" id="feedbackText">Show hand to the camera</div>
+                </div>
+            </div>
+
+            <div class="card feedback-card">
+                <div class="section-title title-orange">Performance Metrics</div>
+                <div class="metric-grid">
+                    <div class="metric-box">
+                        <div class="metric-value" id="metricVolume">0%</div>
+                        <div class="metric-label">Current Volume</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value" id="metricDistance">0px</div>
+                        <div class="metric-label">Finger Distance</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value" id="metricAccuracy">98%</div>
+                        <div class="metric-label">Accuracy</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value" id="metricResponse">0ms</div>
+                        <div class="metric-label">Response Time</div>
+                    </div>
+                </div>
+
+                <div class="feedback-box">
+                    <div style="font-weight:800; margin-bottom:8px;">Live Detection Summary</div>
+                    <div class="feedback-text">
+                        Current Gesture: <strong id="currentGesture">No Hand</strong><br>
+                        Detection Quality: <strong id="qualityText">Waiting</strong><br>
+                        Hands in Frame: <strong id="handsFrame">0</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let theme = "light";
+
+        async function startCamera(){
+            await fetch('/start_camera', {method:'POST'});
+            refreshMetrics();
+        }
+
+        async function stopCamera(){
+            await fetch('/stop_camera', {method:'POST'});
+            refreshMetrics();
+        }
+
+        async function toggleTheme(){
+            theme = theme === "light" ? "dark" : "light";
+            document.body.className = theme;
+            document.getElementById("modeText").innerText = theme === "light" ? "Light Mode" : "Dark Mode";
+
+            await fetch('/toggle_theme', {
+                method:'POST',
+                headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({mode: theme})
+            });
+
+            refreshMetrics();
+        }
+
+        function setGestureState(id, textId, active, color){
+            const el = document.getElementById(id);
+            const txt = document.getElementById(textId);
+
+            if(active){
+                el.style.borderColor = color;
+                el.style.background = color + "18";
+                txt.innerText = "Active";
+                txt.style.color = color;
+            }else{
+                el.style.borderColor = "var(--border)";
+                el.style.background = "var(--card2)";
+                txt.innerText = "Inactive";
+                txt.style.color = "var(--muted)";
+            }
+        }
+
+        function drawAxesChart(canvasId, titleX, titleY, xMax, yMax, linePoints, pointMarker=null, lineColor="#14b8a6", fillArea=false){
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext("2d");
+
+            const styles = getComputedStyle(document.body);
+            const bg = styles.getPropertyValue('--card2').trim();
+            const text = styles.getPropertyValue('--text').trim();
+            const border = styles.getPropertyValue('--border').trim();
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const padLeft = 60;
+            const padBottom = 45;
+            const padTop = 20;
+            const padRight = 20;
+
+            const chartW = canvas.width - padLeft - padRight;
+            const chartH = canvas.height - padTop - padBottom;
+
+            ctx.strokeStyle = border;
+            ctx.lineWidth = 1;
+
+            for(let i=0;i<=10;i++){
+                const x = padLeft + i * (chartW/10);
+                const y = padTop + i * (chartH/10);
+
+                ctx.beginPath();
+                ctx.moveTo(x, padTop);
+                ctx.lineTo(x, padTop + chartH);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(padLeft, y);
+                ctx.lineTo(padLeft + chartW, y);
+                ctx.stroke();
+            }
+
+            ctx.strokeStyle = text;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padLeft, padTop);
+            ctx.lineTo(padLeft, padTop + chartH);
+            ctx.lineTo(padLeft + chartW, padTop + chartH);
+            ctx.stroke();
+
+            ctx.fillStyle = text;
+            ctx.font = "13px Segoe UI";
+
+            for(let i=0;i<=10;i++){
+                const xv = Math.round((xMax/10)*i);
+                const x = padLeft + i * (chartW/10);
+                ctx.fillText(xv, x - 8, padTop + chartH + 20);
+
+                const yv = Math.round(yMax - (yMax/10)*i);
+                const y = padTop + i * (chartH/10);
+                ctx.fillText(yv, 20, y + 4);
+            }
+
+            ctx.fillText(titleX, canvas.width/2 - 35, canvas.height - 8);
+            ctx.save();
+            ctx.translate(16, canvas.height/2 + 35);
+            ctx.rotate(-Math.PI/2);
+            ctx.fillText(titleY, 0, 0);
+            ctx.restore();
+
+            if(fillArea){
+                ctx.beginPath();
+                linePoints.forEach((p, idx) => {
+                    const x = padLeft + (p.x/xMax) * chartW;
+                    const y = padTop + chartH - (p.y/yMax) * chartH;
+                    if(idx === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.lineTo(padLeft + chartW, padTop + chartH);
+                ctx.lineTo(padLeft, padTop + chartH);
+                ctx.closePath();
+                ctx.fillStyle = "rgba(20,184,166,0.16)";
+                ctx.fill();
+            }
+
+            ctx.beginPath();
+            linePoints.forEach((p, idx) => {
+                const x = padLeft + (p.x/xMax) * chartW;
+                const y = padTop + chartH - (p.y/yMax) * chartH;
+                if(idx === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.strokeStyle = lineColor;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            if(pointMarker){
+                const x = padLeft + (pointMarker.x/xMax) * chartW;
+                const y = padTop + chartH - (pointMarker.y/yMax) * chartH;
+                ctx.beginPath();
+                ctx.arc(x, y, 7, 0, Math.PI*2);
+                ctx.fillStyle = "#ff5a1f";
+                ctx.fill();
+                ctx.fillStyle = text;
+                ctx.fillText("Current", x + 10, y - 8);
+            }
+        }
+
+        function drawMappingChart(mappingPoints, currentDistance, currentVolume){
+            const linePoints = mappingPoints.map(p => ({x: p.distance, y: p.volume}));
+            drawAxesChart(
+                "mappingChart",
+                "Distance (px)",
+                "Volume (%)",
+                100,
+                100,
+                linePoints,
+                {x: Math.min(currentDistance,100), y: Math.min(currentVolume,100)},
+                "#14b8a6",
+                true
+            );
+        }
+
+        function drawHistoryChart(historyValues){
+            const linePoints = historyValues.map((v, i) => ({x: i + 1, y: v}));
+            drawAxesChart(
+                "historyChart",
+                "Frame Samples",
+                "Volume (%)",
+                Math.max(historyValues.length, 10),
+                100,
+                linePoints.length ? linePoints : [{x:0, y:0}],
+                null,
+                "#7c3aed",
+                false
+            );
+        }
+
+        async function refreshMetrics(){
+            try{
+                const response = await fetch('/metrics');
+                const data = await response.json();
+
+                document.getElementById("cameraBadge").innerText = data.camera_status === "Active" ? "Camera Active" : "Camera Paused";
+                document.getElementById("cameraStatus").innerText = data.camera_status;
+                document.getElementById("handsDetected").innerText = data.hands_detected;
+                document.getElementById("handsFrame").innerText = data.hands_detected;
+                document.getElementById("fps").innerText = data.fps;
+                document.getElementById("modelStatus").innerText = data.model_status;
+
+                document.getElementById("detectSlider").value = data.detection_confidence;
+                document.getElementById("trackSlider").value = data.tracking_confidence;
+                document.getElementById("handsSlider").value = data.max_hands;
+
+                document.getElementById("landmarks").innerText = data.landmarks;
+                document.getElementById("connections").innerText = data.connections;
+                document.getElementById("resolution").innerText = data.resolution;
+                document.getElementById("responseTime").innerText = data.response_time + "ms";
+
+                document.getElementById("currentVolume").innerText = data.smoothed_volume;
+                document.getElementById("metricVolume").innerText = data.smoothed_volume + "%";
+                document.getElementById("metricDistance").innerText = data.distance + "px";
+                document.getElementById("metricAccuracy").innerText = data.accuracy + "%";
+                document.getElementById("metricResponse").innerText = data.response_time + "ms";
+
+                document.getElementById("currentGesture").innerText = data.gesture;
+                document.getElementById("qualityText").innerText = data.quality;
+                document.getElementById("feedbackText").innerText = data.feedback;
+
+                document.getElementById("systemVolumeChip").innerText =
+                    data.system_volume_available ? "🔊 System Control: Ready" : "⚠ System Control: Not Available";
+                document.getElementById("syncChip").innerText =
+                    data.volume_synced ? "✅ Synced" : "❌ Not Synced";
+
+                setGestureState("openState", "openStateText", data.open_active, "#22c55e");
+                setGestureState("pinchState", "pinchStateText", data.pinch_active, "#f59e0b");
+                setGestureState("closedState", "closedStateText", data.closed_active, "#ef4444");
+
+                drawMappingChart(data.mapping_points, data.distance, data.smoothed_volume);
+                drawHistoryChart(data.volume_history);
+
+            }catch(error){
+                console.error("Error fetching metrics:", error);
+            }
+        }
+
+        setInterval(refreshMetrics, 500);
+        refreshMetrics();
+    </script>
+</body>
+</html>

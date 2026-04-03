@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Gesture Volume Dashboard</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI;
+}
+
+body{
+background:#0b1727;
+color:white;
+}
+
+/* HEADER */
+
+.header{
+background:#162338;
+padding:15px;
+text-align:center;
+font-size:22px;
+font-weight:600;
+letter-spacing:0.5px;
+}
+
+/* BUTTONS */
+
+.controls{
+text-align:center;
+margin:15px;
+}
+
+button{
+padding:8px 20px;
+border:none;
+border-radius:6px;
+font-size:14px;
+margin:5px;
+cursor:pointer;
+}
+
+.start{background:#22c55e;color:white;}
+.pause{background:#ef4444;color:white;}
+
+/* MAIN CONTAINER */
+
+.container{
+width:85%;
+margin:auto;
+display:flex;
+gap:30px;
+align-items:flex-start;
+justify-content:center;
+}
+
+/* CAMERA */
+
+.camera{
+flex:1;
+background:#162338;
+padding:15px;
+border-radius:12px;
+max-width:520px;
+}
+
+.camera img{
+width:100%;
+max-width:480px;
+height:auto;
+border-radius:10px;
+display:block;
+margin:auto;
+}
+
+/* PANEL */
+
+.panel{
+flex:1;
+display:flex;
+flex-direction:column;
+gap:18px;
+}
+
+/* CARD */
+
+.card{
+background:#162338;
+padding:18px;
+border-radius:12px;
+box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+/* TITLE */
+
+.card h3{
+font-size:16px;
+margin-bottom:12px;
+color:#d1d5db;
+}
+
+/* STATUS BADGE */
+
+.status{
+padding:4px 10px;
+border-radius:6px;
+font-size:13px;
+}
+
+.green{background:#22c55e;}
+.orange{background:#f59e0b;}
+.red{background:#ef4444;}
+
+/* VOLUME BAR */
+
+.bar{
+height:16px;
+background:#334155;
+border-radius:8px;
+overflow:hidden;
+margin-top:10px;
+}
+
+.bar-fill{
+height:100%;
+background:linear-gradient(90deg,#22c55e,#4ade80);
+width:0%;
+}
+
+/* METRICS */
+
+.metric{
+display:flex;
+justify-content:space-between;
+margin-top:5px;
+font-size:14px;
+color:#cbd5e1;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+Gesture Volume Control Interface
+</div>
+
+<div class="controls">
+<button class="start" onclick="startCamera()">Start</button>
+<button class="pause" onclick="pauseCamera()">Pause</button>
+</div>
+
+<div class="container">
+
+<!-- CAMERA -->
+<div class="camera">
+<img src="/video">
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="panel">
+
+<div class="card">
+<h3>Gesture Recognition</h3>
+
+<div class="metric">
+<span>Gesture</span>
+<span id="gestureStatus" class="status">None</span>
+</div>
+
+<div class="metric">
+<span>Feedback</span>
+<span id="feedback">Waiting...</span>
+</div>
+
+<div class="metric">
+<span>Distance</span>
+<span><span id="distance">0</span> mm</span>
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>Volume Level</h3>
+
+<div class="bar">
+<div id="volumeBar" class="bar-fill"></div>
+</div>
+
+<div class="metric">
+<span>Current Volume</span>
+<span><span id="volume">0</span>%</span>
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>Performance Metrics</h3>
+
+<div class="metric">
+<span>Accuracy</span>
+<span><span id="accuracy">0</span>%</span>
+</div>
+
+<div class="metric">
+<span>Response Time</span>
+<span><span id="response">0</span> ms</span>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+function updateData(){
+
+fetch('/data')
+.then(res=>res.json())
+.then(data=>{
+
+document.getElementById("distance").innerText=data.distance
+document.getElementById("volume").innerText=data.volume
+document.getElementById("accuracy").innerText=data.accuracy
+document.getElementById("response").innerText=data.response
+document.getElementById("feedback").innerText=data.feedback
+
+let gestureBox=document.getElementById("gestureStatus")
+gestureBox.innerText=data.gesture
+
+gestureBox.className="status"
+
+if(data.gesture=="Open Hand"){
+gestureBox.classList.add("green")
+}
+
+else if(data.gesture=="Pinch"){
+gestureBox.classList.add("orange")
+}
+
+else{
+gestureBox.classList.add("red")
+}
+
+document.getElementById("volumeBar").style.width=data.volume+"%"
+
+})
+
+}
+
+setInterval(updateData,200)
+
+function startCamera(){
+fetch('/start')
+}
+
+function pauseCamera(){
+fetch('/pause')
+}
+
+</script>
+
+</body>
+</html>

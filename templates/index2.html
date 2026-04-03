@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>Gesture Recognition And Distance Measurement</title>
+
+<style>
+body{margin:0;font-family:Segoe UI;background:#0f172a;color:white}
+.header{background:#7c3aed;padding:18px;font-size:22px;font-weight:bold}
+.container{display:flex;padding:20px;gap:20px}
+
+/* ---- CAMERA PANEL SIZE ADJUSTED ---- */
+.left{
+    flex:1.4;
+    background:#1e293b;
+    padding:20px;
+    border-radius:12px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.right{flex:1;display:flex;flex-direction:column;gap:20px}
+
+.card{background:#1e293b;padding:20px;border-radius:12px}
+
+/* ---- MEDIUM CAMERA SIZE ---- */
+img{
+    width:100%;
+    max-width:560px;
+    border-radius:12px;
+}
+
+button{padding:10px 15px;margin-right:10px;border:none;border-radius:6px;cursor:pointer}
+.start{background:#22c55e;color:white}
+.stop{background:#ef4444;color:white}
+.big{font-size:48px;text-align:center;color:#a78bfa}
+.state{padding:12px;border-radius:8px;margin:10px 0;font-weight:bold}
+.open{background:#16a34a}
+.pinch{background:#f59e0b}
+.closed{background:#dc2626}
+small{font-weight:normal;opacity:0.9}
+</style>
+
+</head>
+
+<body>
+
+<div class="header"> Gesture Recognition And Distance Measurement</div>
+
+<div class="container">
+
+<div class="left">
+<div>
+<button class="start" onclick="startCamera()">Start</button>
+<button class="stop" onclick="stopCamera()">Stop</button>
+</div>
+<br>
+<img id="videoFeed">
+</div>
+
+<div class="right">
+
+<div class="card">
+<h3>Distance Measurement</h3>
+<div id="distance" class="big">0</div>
+<div style="text-align:center">pixels</div>
+</div>
+
+<div class="card">
+<h3>Gesture States</h3>
+
+<div id="open" class="state open">
+Open Hand <br>
+<small>Distance > 80 mm</small>
+</div>
+
+<div id="pinch" class="state pinch">
+Pinch <br>
+<small>20 mm &lt; Distance &lt; 80 mm</small>
+</div>
+
+<div id="closed" class="state closed">
+Closed <br>
+<small>Distance &lt; 20 mm</small>
+</div>
+
+</div>
+
+</div>
+</div>
+
+<script>
+
+function startCamera(){
+fetch('/start_camera',{method:'POST'}).then(()=>{
+document.getElementById('videoFeed').src='/video'
+})
+}
+
+function stopCamera(){
+fetch('/stop_camera',{method:'POST'}).then(()=>{
+document.getElementById('videoFeed').src=''
+})
+}
+
+setInterval(()=>{
+fetch('/gesture_data')
+.then(r=>r.json())
+.then(d=>{
+document.getElementById('distance').innerText=d.distance
+
+document.getElementById('open').style.opacity=d.state==="Open Hand"?1:0.3
+document.getElementById('pinch').style.opacity=d.state==="Pinch"?1:0.3
+document.getElementById('closed').style.opacity=d.state==="Closed"?1:0.3
+})
+},300)
+
+</script>
+
+</body>
+</html>
