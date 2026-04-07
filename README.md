@@ -21,7 +21,7 @@ This project uses **Computer Vision** and **Machine Learning** to detect hand ge
 
 ### System Requirements
 
-- **Python Version**: 3.10 or higher
+- **Python Version**: 3.10 
 - **Operating System**: Windows (for system volume control)
 - **Hardware**: Webcam required
 
